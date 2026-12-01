@@ -50,6 +50,7 @@ pub fn parse_desktop_entry(text: &str) -> Option<DesktopEntry> {
 }
 
 /// Fields Muster needs from a launchd property list.
+#[allow(dead_code)]
 #[derive(Debug, Default, PartialEq)]
 pub struct LaunchJob {
     pub label: String,
@@ -60,6 +61,7 @@ pub struct LaunchJob {
 }
 
 /// Parse an XML or binary launchd plist.
+#[allow(dead_code)]
 pub fn parse_launchd(bytes: &[u8]) -> Option<LaunchJob> {
     let v = plist::Value::from_reader(std::io::Cursor::new(bytes)).ok()?;
     let d = v.as_dictionary()?;
@@ -195,6 +197,9 @@ fn collect() -> Vec<StartupItem> {
     for (root, path, scope, short, approved_sub) in keys {
         let Ok(k) = root.open_subkey_with_flags(path, KEY_READ) else { continue };
         for (name, _) in k.enum_values().flatten() {
+            if name.trim().is_empty() {
+                continue; // unnamed default value, not a startup entry
+            }
             let Ok(cmd) = k.get_value::<String, _>(&name) else { continue };
             let enabled = if approved_sub.is_empty() { Some(true) } else { approved(root, approved_sub, &name).or(Some(true)) };
             out.push(StartupItem {

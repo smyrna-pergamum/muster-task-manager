@@ -110,6 +110,7 @@ pub fn protected_reason(os: Os, pid: u32, ppid: Option<u32>, name: &str, own_pid
 }
 
 /// Unix nice value for a priority level.
+#[allow(dead_code)]
 pub fn nice_for(level: crate::model::PriorityLevel) -> i32 {
     use crate::model::PriorityLevel::*;
     match level {
@@ -122,6 +123,7 @@ pub fn nice_for(level: crate::model::PriorityLevel) -> i32 {
 }
 
 /// Priority level name for a Unix nice value.
+#[allow(dead_code)]
 pub fn level_for_nice(n: i32) -> &'static str {
     match n {
         i32::MIN..=-8 => "high",

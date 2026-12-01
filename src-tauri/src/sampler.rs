@@ -15,7 +15,7 @@ pub struct Shared {
 
 impl Shared {
     pub fn new() -> Arc<Self> {
-        Arc::new(Self { snap: Mutex::new(Arc::new(Snapshot::default())), interval_ms: AtomicU64::new(1500) })
+        Arc::new(Self { snap: Mutex::new(Arc::new(Snapshot::default())), interval_ms: AtomicU64::new(2000) })
     }
     pub fn latest(&self) -> Arc<Snapshot> {
         self.snap.lock().map(|s| s.clone()).unwrap_or_default()

@@ -1,7 +1,7 @@
 // Backend bridge. Inside the desktop app every call goes to Rust via Tauri IPC.
 // In a plain browser (npm run dev) a clearly labelled demo dataset is used instead.
 import { demo } from './demo.js';
-import { dialog, toast, esc } from './ui.js';
+import { dialog, toast } from './ui.js';
 
 export const isTauri = typeof window !== 'undefined' && !!window.__TAURI_INTERNALS__;
 let _invoke;
@@ -29,6 +29,10 @@ export const api = {
 };
 
 export async function askElevation() {
+  if (isTauri && (await call('app_info').catch(() => ({})))?.platform !== 'windows') {
+    toast('Start Muster with sudo (Linux) or from an administrator account (macOS) to manage other users’ processes and services.', 'warn', 8000);
+    return;
+  }
   const ok = await dialog({
     title: 'Administrator rights required',
     body: '<p>This operation changes system-wide process or service state. Muster Task Manager is currently running with standard privileges.</p><p>Restart the app as administrator? Windows will show a UAC consent prompt — nothing is elevated silently.</p>',
@@ -36,6 +40,30 @@ export async function askElevation() {
   });
   if (!ok) return;
   try { await api.relaunchElevated(); } catch (e) { toast(String(e), 'warn'); }
+}
+
+/**
+ * Run a state-changing command and report the outcome as a toast.
+ * Backend errors arrive as rejected promises (plain strings); an
+ * "ELEVATION_REQUIRED:" prefix offers the administrator relaunch.
+ * Returns the ActionResult, or null when the call failed.
+ */
+export async function runAction(fn, okText = 'Done') {
+  try {
+    const r = await fn();
+    if (r && r.ok === false) { toast(r.message || 'The operation failed', 'bad', 8000); return r; }
+    toast((r && r.message) || okText, 'good', 6000);
+    return r ?? { ok: true };
+  } catch (e) {
+    const msg = String(e?.message ?? e);
+    if (msg.startsWith('ELEVATION_REQUIRED:')) {
+      toast(msg.replace('ELEVATION_REQUIRED:', '').trim() || 'Administrator rights required', 'bad', 8000);
+      askElevation();
+    } else {
+      toast(msg, 'bad', 8000);
+    }
+    return null;
+  }
 }
 
 export async function exportFile(name, content) {

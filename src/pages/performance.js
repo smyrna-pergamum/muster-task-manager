@@ -1,7 +1,7 @@
 import { live } from '../main.js';
-import { esc, icon, gauge, area, donut, bars, bar, spark, stat, panel, bytes, bits, pct, num, duration } from '../ui.js';
+import { esc, kv, gauge, area, donut, bar, panel, bytes, rate, bits, pct, num, duration } from '../ui.js';
 
-export async function performance(root, params = {}) {
+export async function performance(root) {
   root.innerHTML = `
     <div class="grid g4" id="perfGauges"></div>
     <div class="grid g-2-1">
@@ -26,7 +26,7 @@ export async function performance(root, params = {}) {
     gauges.innerHTML = [
       `<article class="mcard"><header><span>Processor</span></header><div class="mc-body">${gauge(s.cpu?.total || 0, { tone: 'blue' })}<div><b class="mc-val">${pct(s.cpu?.total, 1)}</b><small>of ${num(s.cpu?.logical || 0)} logical processors</small></div></div></article>`,
       `<article class="mcard"><header><span>Memory</span></header><div class="mc-body">${gauge(memPct, { tone: 'violet' })}<div><b class="mc-val">${bytes(s.mem?.used)}</b><small>of ${bytes(s.mem?.total)} used</small></div></div></article>`,
-      `<article class="mcard"><header><span>System volume</span></header><div class="mc-body"><div><b class="mc-val">${bytes(s.diskRead)}</b><small>read / ${bytes(s.diskWrite)} write</small></div><div class="vol-mini">${(s.disks || []).map((d) => `<span><b>${esc(d.mount?.replace(/\\/g, ''))}</b>${bar(((d.total - (d.available || 0)) / (d.total || 1)) * 100, ((d.total - (d.available || 0)) / (d.total || 1)) > 0.9 ? 'red' : 'teal')}</span>`).join('')}</div></div></article>`,
+      `<article class="mcard"><header><span>Disks</span></header><div class="mc-body"><div><b class="mc-val">${rate(s.diskRead)}</b><small>read / ${rate(s.diskWrite)} write</small></div><div class="vol-mini">${(s.disks || []).map((d) => `<span><b>${esc(d.mount?.replace(/\\/g, ''))}</b>${bar(((d.total - (d.available || 0)) / (d.total || 1)) * 100, ((d.total - (d.available || 0)) / (d.total || 1)) > 0.9 ? 'red' : 'teal')}</span>`).join('')}</div></div></article>`,
       `<article class="mcard"><header><span>Network</span></header><div class="mc-body"><div class="net-big">${bits(s.netRx)} <span>↓</span> ${bits(s.netTx)} <span>↑</span></div><div><b class="mc-val">${bits(s.netRx + s.netTx)}</b><small>total throughput</small></div></div></article>`,
     ].join('');
     cpuEl.innerHTML = panel('CPU utilization', `
@@ -48,14 +48,14 @@ export async function performance(root, params = {}) {
       <div class="net-big">${bits(s.netRx)} <span>↓</span> ${bits(s.netTx)} <span>↑</span></div>
       <div class="hbars">${[{ title: 'Receive', label: 'Inbound', value: s.netRx }, { title: 'Transmit', label: 'Outbound', value: s.netTx }].map((i) => ({ ...i, tone: 'blue' })).map((i) => `<div class="hbar"><span class="hb-label">${esc(i.label)}</span><div class="hb-track"><i class="blue" style="width:${((i.value / Math.max(1, s.netRx + s.netTx)) * 100).toFixed(1)}%"></i></div><b>${bits(i.value)}</b></div>`).join('')}</div>`);
     sysEl.innerHTML = panel('System', `
-      <div class="kv">${[
+      ${kv([
         ['Uptime', duration(s.uptime)],
         ['CPU brand', esc(s.cpu?.brand || '')],
-        ['Base frequency', `${((s.cpu?.frequency || 0) / 1000).toFixed(2)} GHz`],
+        ['Frequency', `${((s.cpu?.frequency || 0) / 1000).toFixed(2)} GHz`],
         ['Threads', num(s.threadTotal ?? (s.cpu?.logical || 0))],
-        ['Disk read (total)', bytes(s.diskRead)],
-        ['Disk write (total)', bytes(s.diskWrite)],
-      ].map(([k, v]) => `<div class="row"><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</div>`);
+        ['Disk read', rate(s.diskRead)],
+        ['Disk write', rate(s.diskWrite)],
+      ])}`);
   };
 
   if (live.last) paint(live.last);

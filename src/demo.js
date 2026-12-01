@@ -7,8 +7,6 @@ const boot = Date.now() / 1000 - (12 * 86400 + 6 * 3600 + 42 * 60);
 let cpuT = 0;
 let cpuLoad = 15;
 const rnd = () => Math.random();
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const iso = (hoursAgo) => new Date(Date.now() - hoursAgo * 3600e3).toISOString();
 
 const procs = [
   ['msedge.exe', 1240], ['Code.exe', 864], ['System', 186], ['Teams.exe', 612], ['explorer.exe', 142],
@@ -48,7 +46,7 @@ export const demo = {
         };
       }
       case 'set_interval': return Math.max(500, Math.min(10000, args.ms || 2000));
-      case 'process_detail': return { pid: args.pid, name: 'demo.exe', exe: 'C:\\Program Files\\demo\\demo.exe', cmd: 'demo.exe --serve', user: 'DESKTOP-2Q9J1H\\Admin', status: 'Running', cpu: 3.2, mem: 128 * 1048576, virt: 0, readBps: 1200, writeBps: 0, readTotal: 1e8, writeTotal: 0, startTime: boot, runTime: 7200, threads: 6 };
+      case 'process_detail': return { pid: args.pid, priority: 'normal', cwd: 'C:\\Users\\Admin', root: null, sessionId: 1, protected: args.pid === 4 ? 'System is a critical Windows process.' : null };
       case 'end_process': return { ok: true, message: `[demo] Ended process ${args.pid} (tree=${args.tree}, force=${args.force}) — nothing was terminated.`, done: [args.pid], failed: [] };
       case 'set_priority': return { ok: true, message: `[demo] Priority ${args.level} set for ${args.pid} — nothing was changed.`, done: [args.pid], failed: [] };
       case 'startup_items': return [
@@ -62,9 +60,9 @@ export const demo = {
         { name: 'Spooler', displayName: 'Print Spooler', state: 'Running', startMode: 'Auto', pid: 9012, path: 'C:\\WINDOWS\\system32\\spoolsv.exe', account: 'LocalSystem', description: 'Manages print jobs.' },
         { name: 'W32Time', displayName: 'Windows Time', state: 'Running', startMode: 'Manual', pid: 1124, path: 'C:\\WINDOWS\\system32\\svchost.exe -k W32Time', account: 'LocalSystem', description: 'Maintains system time.' },
       ];
-      case 'service_control': return { ok: true, message: `[demo] Service ${args.name} ${args.action} would run here — no change was made.`, done: [], failed: [] };
+      case 'service_control': return { ok: true, message: `[demo] Service ${args.name}: ${args.action} would run here — no change was made.`, done: [], failed: [] };
       case 'open_location': return null;
-      case 'save_report': return `Documents\\Muster Task Manager\\Reports\\${args.name}`;
+      case 'save_file': return `Downloads\\${args.name}`;
       case 'relaunch_elevated': throw new Error('UAC relaunch is only available in the desktop app');
       default: throw new Error(`Unknown command ${cmd}`);
     }

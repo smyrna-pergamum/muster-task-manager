@@ -5,6 +5,7 @@ use crate::model::Service;
 
 /// Service names may only contain these characters (defence in depth: the
 /// name is passed as a separate argument, never through a shell string).
+#[allow(dead_code)]
 pub fn valid_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 256
@@ -12,6 +13,7 @@ pub fn valid_name(name: &str) -> bool {
 }
 
 /// PowerShell's ConvertTo-Json returns an object for one item, an array otherwise.
+#[allow(dead_code)]
 pub fn parse_cim_json(text: &str) -> Result<Vec<Service>, String> {
     #[derive(serde::Deserialize)]
     #[serde(rename_all = "PascalCase")]
@@ -49,7 +51,7 @@ pub fn parse_cim_json(text: &str) -> Result<Vec<Service>, String> {
             })
         })
         .collect();
-    v.sort_by(|a, b| a.display_name.to_lowercase().cmp(&b.display_name.to_lowercase()));
+    v.sort_by_key(|a| a.display_name.to_lowercase());
     Ok(v)
 }
 

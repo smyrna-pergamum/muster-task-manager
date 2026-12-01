@@ -29,6 +29,7 @@ pub fn command(program: &str) -> Command {
 }
 
 /// Run a helper with a hard timeout. Returns (success, stdout, stderr).
+#[allow(dead_code)]
 pub fn run_capture(program: &str, args: &[&str], timeout: Duration) -> Result<(bool, String, String), String> {
     let mut child = command(program)
         .args(args)

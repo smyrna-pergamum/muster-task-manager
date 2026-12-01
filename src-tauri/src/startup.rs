@@ -7,6 +7,7 @@ use crate::model::StartupItem;
 use std::path::{Path, PathBuf};
 
 /// Fields Muster needs from a freedesktop `.desktop` file.
+#[allow(dead_code)]
 #[derive(Debug, Default, PartialEq)]
 pub struct DesktopEntry {
     pub name: String,
@@ -16,6 +17,7 @@ pub struct DesktopEntry {
 }
 
 /// Parse the `[Desktop Entry]` group. Localised keys (`Name[de]`) are ignored.
+#[allow(dead_code)]
 pub fn parse_desktop_entry(text: &str) -> Option<DesktopEntry> {
     let mut in_group = false;
     let mut e = DesktopEntry { enabled: true, ..Default::default() };
@@ -79,6 +81,7 @@ pub fn parse_launchd(bytes: &[u8]) -> Option<LaunchJob> {
 }
 
 /// Windows `StartupApproved` value: first byte even = enabled, odd = disabled.
+#[allow(dead_code)]
 pub fn startup_approved(bytes: &[u8]) -> Option<bool> {
     bytes.first().map(|b| b & 1 == 0)
 }
@@ -97,7 +100,7 @@ fn read_dir_files(dir: &Path, ext: &str) -> Vec<PathBuf> {
 
 pub fn list() -> Result<Vec<StartupItem>, String> {
     let mut v = collect();
-    v.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    v.sort_by_key(|a| a.name.to_lowercase());
     Ok(v)
 }
 

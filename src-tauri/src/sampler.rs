@@ -85,7 +85,7 @@ impl Collector {
         sys.refresh_processes_specifics(ProcessesToUpdate::All, true, process_kind());
         self.disks.refresh(true);
         self.nets.refresh(true);
-        if self.seq % 40 == 0 {
+        if self.seq.is_multiple_of(40) {
             self.users.refresh();
         }
 
@@ -165,7 +165,7 @@ impl Collector {
                 }
             })
             .collect();
-        nets.sort_by(|a, b| (b.rx_total + b.tx_total).cmp(&(a.rx_total + a.tx_total)));
+        nets.sort_by_key(|a| std::cmp::Reverse(a.rx_total + a.tx_total));
 
         let cpus = sys.cpus();
         Snapshot {
